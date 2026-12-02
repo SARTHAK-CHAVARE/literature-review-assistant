@@ -7,7 +7,8 @@ def ask(prompt, model="llama3.1:8b", temperature=0.7, json_mode=False):
         "prompt": prompt,
         "stream": False,
         "options": {"temperature": temperature, "num_ctx": 8192},
-    }
+        }
+
     if json_mode:
         payload["format"]= "json"
         ...

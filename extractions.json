@@ -1,64 +1,64 @@
 [
   {
-    "problem": "The speedup provided by speculative decoding heavily depends on the choice of the draft model, and the draft model's latency is the key bottleneck in speculative decoding (p. 1)",
-    "method": "We explore a new design space for draft models and design hardware-efficient draft models for speculative decoding (p. 1)",
+    "problem": "Improving the inference efficiency of LLMs by designing better draft models for speculative decoding (p. 10)",
+    "method": "Designing hardware-efficient draft models for speculative decoding (p. 1)",
     "dataset": "MMLU, Hellaswag, and Chatbot Arena datasets (p. 4)",
     "result": "Our newly designed draft model can provide 111% higher throughput than existing draft models (p. 1)",
-    "limitation": "not stated",
+    "limitation": "We focus on empirically studying the performance bottleneck and improving lossless speculative decoding throughput (p. 10)",
     "paper_id": "2402.01528v4",
     "title": "Decoding Speculative Decoding"
   },
   {
-    "problem": "The inherent slowness of generation that arises from the requirement to sequentially produce tokens in autoregressive models, especially in an era of abundant parallel compute resources (p. 1)",
-    "method": "Training-free relaxed speculative decoding techniques, including CACTUS, mentored-dec, r-fuzzy, spec-casc-opt, ens, and spec-cont-dec (p. 7)",
-    "dataset": "GPQA (Rein et al., 2024), AIME24 (p. 12)",
-    "result": "spec-cont-dec is empirically shown to offer an alternative trade-off where generative speed-up can be sacrificed for (potentially) better task capability (p. 12)",
-    "limitation": "The generalisation of relaxation parameter α over tasks, and the calibration of α can be quite different between tasks (p. 22)",
+    "problem": "The inherent slowness of generation in autoregressive LLMs due to sequential token production (p. 1)",
+    "method": "Training-free relaxed speculative decoding techniques, unified within a shared framework (p. 4)",
+    "dataset": "not stated",
+    "result": "Key Finding 7: spec-cont-dec offers an alternative trade-off where generative speed-up can be sacrificed for better task capability (p. 12)",
+    "limitation": "The generalisation of relaxation parameter α over tasks is not guaranteed, and calibration of α can be different between tasks (p. 22)",
     "paper_id": "2607.08690v1",
     "title": "A Practical Investigation of Training-free Relaxed Speculative Decoding"
   },
   {
-    "problem": "⚠ unverified: The efficacy of speculative decoding can be limited due to the low predictive accuracy of the draft model, particularly when faced with diverse text inputs and a significant capability gap between the draft and target models.",
-    "method": "⚠ unverified: Online speculative decoding, which continuously updates the draft model on observed user query data, adapting to query distribution to mitigate the shifts between the training distribution of the draft model and the query distribution.",
+    "problem": "The efficacy of speculative decoding hinges on the draft model's ability to accurately predict the target model's outputs, particularly when faced with diverse text inputs and a significant capability gap between the draft and target models (p. 2)",
+    "method": "We introduce online speculative decoding to address this challenge, which continuously updates the draft model(s) on observed user query data (p. 1)",
     "dataset": "not stated",
-    "result": "⚠ unverified: A substantial increase in the token acceptance rate by 0.1 to 0.65, bringing 1.42× to 2.17× latency reduction.",
-    "limitation": "not stated",
+    "result": "The results show a substantial increase in the token acceptance rate by 0.1 to 0.65, bringing 1.42× to 2.17× latency reduction (p. 1)",
+    "limitation": "However, the overall execution time for the draft model is disproportionately affected by kernel launch overheads and Python-related delays, resulting in slower-than-anticipated performance (p. 15)",
     "paper_id": "2310.07177v4",
     "title": "Online Speculative Decoding"
   },
   {
     "problem": "Autoregressive decoding is bottlenecked by its sequential nature (p. 1)",
-    "method": "Speculative Speculative Decoding (SSD) uses a fast draft model to predict likely verification outcomes and prepares speculations pre-emptively for them (p. 2)",
+    "method": "Speculative Speculative Decoding (SSD) parallelizes drafting and verification (p. 1)",
     "dataset": "HumanEval, Alpaca, GSM8K, UltraFeedback (p. 33)",
     "result": "SSD is on average 30% faster than the strongest speculative decoding baselines and up to 5x faster than autoregressive generation (p. 16)",
-    "limitation": "SSD can be combined with other methods, but its sequential dependence between drafting and verification can be a bottleneck (p. 35)",
+    "limitation": "SSD is generally ineffective for throughput-bound workloads—large-scale RL, offline data generation—since it adds verification workload to an already compute-bound process (p. 16)",
     "paper_id": "2603.03251v3",
     "title": "Speculative Speculative Decoding"
   },
   {
-    "problem": "AR decoding's poor inference efficiency due to its low level of parallelism (p. 1)",
-    "method": "Speculative Decoding (SpecDec), which has two innovations: SpecDrafter – an independent model specially optimized for efficient and accurate drafting – and Spec-Verification – a reliable method for verifying the drafted tokens efficiently in the decoding paradigm (p. 1)",
+    "problem": "Autoregressive (AR) decoding is inefficient due to its low level of parallelism, which fails to utilize the full potential of modern parallel computing devices like GPUs (p. 1)",
+    "method": "Speculative Decoding (SpecDec) proposes a draft-then-verify paradigm, where a Spec-Drafter generates multiple tokens efficiently and a Spec-Verification verifies these tokens in parallel (p. 1)",
     "dataset": "WMT14 EN→DE, WMT16 EN→RO, newstest-13, newstest-14, newsdev2016, newstest2016 (p. 5)",
     "result": "SpecDec achieves around 5× speedup for the popular Transformer architectures with comparable generation quality to beam search decoding (p. 1)",
-    "limitation": "not stated",
+    "limitation": "SpecDec introduces an extra Spec-Drafter module for ensuring its drafting accuracy, which brings additional memory cost at test time (p. 12)",
     "paper_id": "2203.16487v6",
     "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation"
   },
   {
     "problem": "model-based speculative decoding frequently becomes less effective in out-of-domain scenarios and has a low upper limit on acceptance length during the verification step (p. 1)",
-    "method": "RASD (Retrieval-Augmented Speculative Decoding) employs tree pruning and tree fusion to enhance model-based speculative decoding (p. 2)",
-    "dataset": "HumanEval, CNN/Daily Mail, MultiFieldQA, Qasper, DPR, MedQA (p. 6)",
+    "method": "RASD (Retrieval-Augmented Speculative Decoding) employs retrieval methods to enhance model-based speculative decoding, using tree pruning and tree fusion (p. 3)",
+    "dataset": "HumanEval, CNN/Daily Mail, MultiFieldQA, Qasper, DPR, DocQA, Summary, Code, In-Domain QA (p. 6)",
     "result": "RASD achieves state-of-the-art inference acceleration across tasks and exhibits strong scalability (p. 1)",
-    "limitation": "not stated",
+    "limitation": "In our experiments, we only performed the draft model generation and retrieval process serially, parallelism of the two processes is not considered, which will result in the acceleration ratio not reaching the theoretical maximum value (p. 8)",
     "paper_id": "2503.03434v1",
     "title": "RASD: Retrieval-Augmented Speculative Decoding"
   },
   {
-    "problem": "Speculative decoding accelerates inference for a large language model by first using a smaller model to generate candidate tokens and then verifying them with the target model for acceptance or rejection, but its security implications are largely unexplored (p. 1)",
+    "problem": "Prior studies primarily focused on the efficiency-utility trade-off of speculative decoding, leaving its security implications largely unexplored (p. 1)",
     "method": "SECURESD, a new theory-guided speculative decoding method that enhances security while maintaining efficiency and utility (p. 1)",
-    "dataset": "GSM8K, HumanEval (p. 28)",
+    "dataset": "GSM8K (utility) and HumanEval (utility) (p. 28)",
     "result": "SECURESD significantly improves security while preserving efficiency and utility compared to existing speculative decoding methods (p. 1)",
-    "limitation": "not stated",
+    "limitation": "The security guarantees of SecureSD and the evaluation of the adaptive attacks are a good first step, but overall limited (p. 70)",
     "paper_id": "2610.08678v2",
     "title": "Secure Speculative Decoding for Large Language Models"
   }

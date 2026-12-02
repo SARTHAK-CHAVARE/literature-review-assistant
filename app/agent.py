@@ -21,6 +21,7 @@ Each value is one short sentence ending with the page it came from, like "(p. 3)
 If the text does not mention something, write "not stated". Do not guess.
 "method" is what THIS paper proposes, not a general description of the field.
 "dataset" means data or benchmarks (e.g. WMT14, GSM8K), never model names.
+"limitation" is a weakness of THIS paper's own method, often in a Limitations, Discussion or Conclusion section. Never use limitations of other papers or of earlier work.
 
 Paper title: {title}
 
@@ -48,15 +49,42 @@ def first_chunk(paper_id):
     return {"paper_id": paper_id, "page_no": row[0], "text": row[1], "similarity": 1.0}
 
 
+LIMIT_WORDS = ["limitation", "future work", "we leave", "drawback", "not considered"]
+
+def limitation_chunks(paper_id, top=2):
+    rows = conn_lim.execute(
+        """SELECT page_no, text FROM chunks
+           WHERE paper_id = ?
+             AND (text LIKE '%limitation%' OR text LIKE '%future work%' OR text LIKE '%we leave%')
+           ORDER BY chunk_index""",                                   # YOUR TURN 1
+        (paper_id,),
+    ).fetchall()
+    scored = []
+    for page_no, text in rows:
+        low = text.lower()
+        score = sum(low.count(w) for w in LIMIT_WORDS)                # how many limitation words
+        scored.append((score, page_no, text))
+    scored.sort(key=lambda s: s[0], reverse=True)                    # YOUR TURN 2
+    return [{"paper_id": paper_id, "page_no": p, "similarity": 1.0, "text": t}
+            for _, p, t in scored[:top]]
+
+conn_lim = get_connection()
+
+
 def gather_paper_chunks(paper_id, per_field=2):
     fc = first_chunk(paper_id)
     seen, chunks = {(fc["page_no"], fc["text"][:50])}, [fc]
+
+    candidates = limitation_chunks(paper_id)                       # NEW: keyword-ranked limitation chunks
     for query in FIELD_QUERIES.values():
-        for c in retrieve(query, k=per_field, paper_id=paper_id):
-            key = (c["page_no"], c["text"][:50])
-            if key not in seen:
-                seen.add(key)
-                chunks.append(c)
+        candidates += retrieve(query, k=per_field, paper_id=paper_id)
+
+    for c in candidates:                                           # same dedupe as before, over everything
+        key = (c["page_no"], c["text"][:50])
+        if key not in seen:
+            seen.add(key)
+            chunks.append(c)
+
     chunks = sorted(chunks, key=lambda c: c["page_no"])
     print(f"  {paper_id}: {len(chunks)} chunks, pages {[c['page_no'] for c in chunks]}")
     return chunks
@@ -160,14 +188,20 @@ def write_node(state):
 graph = StateGraph(State)
 graph.add_node("retrieve", retrieve_node)
 graph.add_node("extract", extract_node)
-graph.add_node("write", write_node)            # (your blank)
+graph.add_node("check", check_node)
+graph.add_node("fix", fix_node)
+graph.add_node("write", write_node)
+
 graph.add_edge(START, "retrieve")
 graph.add_edge("retrieve", "extract")
-graph.add_edge("extract", "write")             # (your blank)
-graph.add_edge("write", END)                   # (your blank)
+graph.add_edge("extract", "check")                       # extract must go to check, NOT to write
+graph.add_conditional_edges("check", route_after_check, {"fix": "fix", "write": "write"})
+graph.add_edge("fix", "check")
+graph.add_edge("write", END)
+
 workflow = graph.compile()
 
 
 if __name__ == "__main__":
-    result = workflow.invoke({"question": "speculative decoding speedup methods and limitations"})
+    result = workflow.invoke({"question": "speculative decoding speedup methods and limitations", "retries": 0})
     print("saved review.md with", len(result["extractions"]), "papers")
