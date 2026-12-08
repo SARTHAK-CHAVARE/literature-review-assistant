@@ -64,7 +64,7 @@ def step_index(conn, ids):
     return len(new)
 
 
-def run_pipeline(topic, max_papers=8, progress=print):
+def run_pipeline(topic, max_papers=8, progress=print, job_id=None):
     from app.agent import workflow                     # imported here: LangGraph is slow to load
     conn = get_connection()
     try:
@@ -72,13 +72,19 @@ def run_pipeline(topic, max_papers=8, progress=print):
         ids = step_ingest(conn, topic, max_papers)
         if not ids:
             raise ValueError(f"no arXiv papers found for '{topic}'")
+        if job_id is not None:
+            conn.executemany(
+                "INSERT OR IGNORE INTO job_papers (job_id, paper_id) VALUES (?, ?)",
+                [(job_id, pid) for pid in ids],
+            )
+            conn.commit()
         step_pdf(conn, ids, progress)
         progress("chunking")
         step_chunk(conn, ids)
         progress("indexing")
         added = step_index(conn, ids)
         progress(f"indexed {added} new chunks; extracting with the agent")
-        result = workflow.invoke({"question": topic, "retries": 0})
+        result = workflow.invoke({"question": topic, "retries": 0, "paper_ids": ids})
         progress("done")
         return ids, result["extractions"]
     finally:

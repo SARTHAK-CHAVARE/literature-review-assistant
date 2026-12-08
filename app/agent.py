@@ -13,6 +13,7 @@ class State(TypedDict):
     table: str
     problems: dict      # paper_id -> list of problems found
     retries: int
+    paper_ids: list
 
 EXTRACT_PROMPT = """You are helping build a literature review table.
 Using ONLY the text below from one paper, return a JSON object with exactly these keys:
@@ -91,7 +92,7 @@ def gather_paper_chunks(paper_id, per_field=2):
 
 
 def retrieve_node(state):
-    return {"chunks": retrieve(state["question"], k=12)}
+    return {"chunks": retrieve(state["question"], k=12, paper_ids=state.get("paper_ids"))}
 
 
 def extract_one(paper_id, feedback=""):

@@ -94,3 +94,20 @@ def get_review(job_id: int):
     if row[0] != "done":
         raise HTTPException(status_code=409, detail=f"job {job_id} is {row[0]}, not done yet")
     return json.loads(row[1])
+
+@app.get("/jobs/{job_id}/papers")
+def get_job_papers(job_id: int):
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            """SELECT p.paper_id, p.title, p.published
+               FROM job_papers jp
+               JOIN papers p ON jp.paper_id = p.paper_id
+               WHERE jp.job_id = ?
+               ORDER BY p.published DESC""",                                     # YOUR TURN
+            (job_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [{"paper_id": r[0], "title": r[1], "published": r[2],
+             "url": f"https://arxiv.org/abs/{r[0]}"} for r in rows]

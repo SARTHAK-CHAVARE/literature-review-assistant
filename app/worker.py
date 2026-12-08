@@ -42,7 +42,7 @@ def claim_next_job():
 def run_one(job_id, topic):
     print(f"[worker] job {job_id} started: {topic}")
     try:
-        ids, extractions = run_pipeline(topic, progress=lambda msg: update_job(job_id, progress=msg))
+        ids, extractions = run_pipeline(topic, progress=lambda msg: update_job(job_id, progress=msg), job_id=job_id)
         update_job(job_id, status="done", progress="done",
                    result=json.dumps(extractions, ensure_ascii=False), finished_at=now())
         print(f"[worker] job {job_id} done: {len(extractions)} papers")

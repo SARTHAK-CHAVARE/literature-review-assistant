@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS jobs (
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
     finished_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS job_papers (
+    job_id   INTEGER NOT NULL,
+    paper_id TEXT NOT NULL,
+    FOREIGN KEY (job_id) REFERENCES jobs (job_id),
+    FOREIGN KEY (paper_id) REFERENCES papers (paper_id),
+    PRIMARY KEY (job_id, paper_id)
+);
 """
 
 def get_connection():

@@ -2,9 +2,14 @@ from app.db import get_connection
 from app.embed import embed
 from app.index import get_collection
 
-def retrieve(question, k=5, paper_id=None):
+def retrieve(question, k=5, paper_id=None, paper_ids=None):
     q_vec = embed(["search_query: " + question])[0]
-    where = {"paper_id": paper_id} if paper_id else None
+    if paper_id:
+        where = {"paper_id": paper_id}                      # one paper (used by gather_paper_chunks)
+    elif paper_ids:
+        where = {"paper_id": {"$in": list(paper_ids)}}      # only this job's papers
+    else:
+        where = None                                        # search everything (old behaviour)
     results = get_collection().query(query_embeddings=[q_vec.tolist()], n_results=k, where=where)
     hits = []
     for doc, meta, dist in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
