@@ -1,47 +1,56 @@
 [
   {
-    "problem": "the semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures (p. 1)",
-    "method": "R2AG, a novel enhanced RAG framework that incorporates retrieval information into LLMs' generation process (p. 1)",
-    "dataset": "five datasets, including Natural Questions (NQ), HotpotQA, MuSiQue, 2Wiki, and DuReader (p. 12)",
-    "result": "R2AG outperforms other competitors and significantly enhances the effectiveness of LLMs, even when the retrieval performance is poor (p. 8)",
-    "limitation": "R2AG depends on the semantic representations modeled by encoder-based retrievers, and may not be compatible with more powerful closed-source LLMs (p. 9)",
-    "paper_id": "2406.13249v2",
-    "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation"
+    "problem": "Speech representation learning has been extensively studied in the literature and shown potential for various speech recognition tasks, but large models use a large number of parameters, which constitutes a challenge for edge AI device deployments (p. 1)",
+    "method": "We use a knowledge distillation approach to transfer knowledge from large pre-trained networks (teacher) to smaller networks (student) as demonstrated in Figure 1a, where the transfer can be performed among any layers of the teacher and the student networks where the teacher guides the student through a defined loss function during pre-training (p. 2)",
+    "dataset": "Google Speech Command (GSC) V1 dataset for keyword spotting (KWS) and VoxCeleb-1 dataset for speaker verification (SV) (p. 4)",
+    "result": "Our approach results in nearly 75% reduction in model size while suffering only 0.1% accuracy and 0.9% equal error rate degradation compared to the full-size model (p. 1)",
+    "limitation": "not stated",
+    "paper_id": "2210.16611v2",
+    "title": "Application of Knowledge Distillation to Multi-task Speech Representation Learning"
   },
   {
-    "problem": "the critical issue of retrieving irrelevant information—which can impair a model’s ability to utilize its internal knowledge effectively—has received minimal attention (p. 1)",
-    "method": "the Context Awareness Gate (CAG) architecture, a novel mechanism that dynamically adjusts the LLM’s input prompt based on whether the user query necessitates external context retrieval (p. 1)",
-    "dataset": "the Supervision Bench (CRSB) dataset, which can be used to evaluate the performance of context-aware systems and retrieval-augmented generation (RAG) semantic routers (p. 3)",
-    "result": "CAG achieves even higher performance (context relevancy: 0.338, answer relevancy: 0.709) (p. 4)",
-    "limitation": "the necessity of generating numerous pseudo-queries for a local dataset (p. 2)",
-    "paper_id": "2411.16133v2",
-    "title": "Context Awareness Gate For Retrieval Augmented Generation"
+    "problem": "the problem of increasing computational complexity of ensemble models (p. 40)",
+    "method": "multi-teacher knowledge distillation framework (p. 52)",
+    "dataset": "CIFAR10 (p. 65)",
+    "result": "the student model is characterized by a smaller number of generated false positives and false negatives (p. 108)",
+    "limitation": "the ensemble model that will combine submodels trained on the same training dataset, with the same overfitting and bias, will also have these disadvantages (p. 65)",
+    "paper_id": "2302.07215v1",
+    "title": "Multi-teacher knowledge distillation as an effective method for compressing ensembles of neural networks"
   },
   {
-    "problem": "conventional RAGs struggle to capture complex relationships between pieces of knowledge, limiting their performance in intricate reasoning that requires integrating knowledge from multiple sources (p. 1)",
-    "method": "GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented generation, powered by an innovative graph neural network that reasons over graph structure to capture complex query-knowledge relationships (p. 2)",
-    "dataset": "not stated",
-    "result": "GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws (p. 7)",
-    "limitation": "The construction of KG-index can be costly and time-consuming, especially when using LLMs for OpenIE extraction (p. 27)",
-    "paper_id": "2502.01113v3",
-    "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation"
+    "problem": "⚠ unverified: Standard Knowledge Distillation (KD) compresses Large Language Models (LLMs) by optimizing final outputs, yet it typically treats the teacher’s intermediate layer’s thought process as a black box.",
+    "method": "⚠ unverified: DISTILLLENS, a framework that symmetrically aligns the evolving thought processes of student and teacher models by projecting intermediate hidden states into the vocabulary space via the Logit Lens, enforcing structural alignment using a symmetric divergence objective.",
+    "dataset": "⚠ unverified: DollyEval, SelfInst, S-NI, UnNI",
+    "result": "⚠ unverified: DISTILLLENS consistently outperforms standard KD and existing feature-transfer methods.",
+    "limitation": "⚠ unverified: The primary limitation of our approach is the computational overhead incurred during training.",
+    "paper_id": "2602.13567v1",
+    "title": "DistillLens: Symmetric Knowledge Distillation Through Logit Lens"
   },
   {
-    "problem": "standard RAG systems often underperform on complex, multi-hop queries that require synthesizing information from disparate sources (p. 1)",
-    "method": "FAIR-RAG, a novel agentic framework that transforms the standard RAG pipeline into a dynamic, evidence-driven reasoning process (p. 1)",
-    "dataset": "HotpotQA, 2WikiMultiHopQA, MusiQue, and TriviaQA (p. 9)",
-    "result": "FAIR-RAG significantly outperforms strong representative baselines on challenging multi-hop QA benchmarks, achieving an F1 score of 0.453 on HotpotQA (p. 1)",
-    "limitation": "dependency on LLM reasoning fidelity and prompt engineering, comprehensiveness vs. efficiency tradeoff, potential for error propagation, and fixed iteration policy (p. 20)",
-    "paper_id": "2510.22344v1",
-    "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation"
+    "problem": "The model reduction problem that eases the computation costs and latency of complex deep learning architectures has received an increasing number of investigations owing to its importance in model deployment. (p. 1)",
+    "method": "We propose a method, called KDFM (Knowledge Distillation with Feature Maps), which improves the eﬀectiveness of KD by learning the feature maps from the teacher network. (p. 1)",
+    "dataset": "We validated the eﬀectiveness of KDFM using CIFAR-100 datasets [17] and ImageNet datasets [4]. (p. 3)",
+    "result": "The student model generated by KDFM has less than 1% accuracy loss and 2 times faster inference time comparing to DenseNet-40, which is better than other methods. (p. 3)",
+    "limitation": "not stated",
+    "paper_id": "1812.00660v1",
+    "title": "Knowledge Distillation with Feature Maps for Image Classification"
   },
   {
-    "problem": "The absence of weight tuning in RAG systems introduces the risk of inference adversaries exploiting retrieved documents in the model’s context (p. 1)",
-    "method": "Our approach, Interrogation Attack (IA), crafts natural-text queries that are answerable only with the target document’s presence, demonstrating successful inference with just 30 queries while remaining stealthy (p. 5)",
-    "dataset": "NFCorpus, TREC-COVID, and SCIDOCS from the BEIR benchmark (p. 7)",
-    "result": "Our attack achieves a higher AUC in all settings compared to the baselines, with superior inference performance and minimal cost (p. 13)",
-    "limitation": "The attack may perform poorly on highly generic documents, as they do not contain enough specific details to craft unique and distinguishable questions (p. 12)",
-    "paper_id": "2502.00306v2",
-    "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation"
+    "problem": "The common belief that only strong teacher models can improve weaker students in knowledge distillation is challenged (p. 1)",
+    "method": "The proposed Teacher-free Knowledge Distillation (Tf-KD) framework, where a student model learns from itself or manually-designed regularization distribution (p. 1)",
+    "dataset": "CIFAR100, Tiny-ImageNet, ImageNet (p. 7)",
+    "result": "Tf-KD achieves comparable performance with normal KD from a superior teacher, and achieves up to 0.65% improvement on ImageNet over well-established baseline models (p. 1)",
+    "limitation": "not stated",
+    "paper_id": "1909.11723v3",
+    "title": "Revisiting Knowledge Distillation via Label Smoothing Regularization"
+  },
+  {
+    "problem": "knowledge distillation focused on minimizing the difference between the teacher model and the student model in order to transfer knowledge of the teacher model (p. 4)",
+    "method": "proposed to apply the triplet loss for knowledge transfer as EourKD = X (a,n)∈Ω max(0, m + ||t(xa) −s(xa)||2 2 −||t(xa) −s(xn)||2 2) (p. 4)",
+    "dataset": "CIFAR-10 and Tiny ImageNet (p. 4)",
+    "result": "the proposed method achieves higher performance than the other methods (p. 5)",
+    "limitation": "not stated",
+    "paper_id": "2004.08116v1",
+    "title": "Triplet Loss for Knowledge Distillation"
   }
 ]

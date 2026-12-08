@@ -120,7 +120,7 @@
 
         async function checkJob(jobId) {
             const job = await (await fetch(`/jobs/${jobId}`)).json();
-            statusEl.textContent = `Job #${job.job_id} "${job.topic}": ${job.status}  ${job.progress || ""}`;
+            statusEl.textContent = `Job #${job.job_id} "${job.topic}": ${job.status}` + (job.status === "running" ? `: ${job.progress || ""}` : "");
             if (job.status === "done") {                                          // YOUR TURN 2
                 clearInterval(timer);
                 showReview(jobId);

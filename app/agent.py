@@ -161,8 +161,9 @@ def repair(e):
     # 2. flag cells without a page citation (unchanged)
     for f in FIELDS:
         value = str(e.get(f, ""))
-        if not value.lower().startswith("not stated") and "(p." not in value:
+        if not value.lower().startswith("not stated") and "(p." not in value and not value.startswith("⚠ unverified"):
             e[f] = "⚠ unverified: " + value
+
     return e
 
 
