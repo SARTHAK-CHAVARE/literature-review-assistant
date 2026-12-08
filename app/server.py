@@ -1,11 +1,16 @@
 import json
-import requests
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-from app.db import get_connection
 import threading
 from contextlib import asynccontextmanager
+
+import requests
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from app.db import get_connection
 from app.worker import worker_loop
+
+# ---------- background worker: starts and stops with the server ----------
 
 stop_event = threading.Event()
 
@@ -20,6 +25,21 @@ async def lifespan(app):
 
 app = FastAPI(title="Literature-Review Assistant", lifespan=lifespan)
 
+JOB_COLUMNS = ["job_id", "topic", "status", "progress", "error", "created_at", "finished_at"]
+
+
+class JobRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=200)
+
+
+# ---------- web page ----------
+
+@app.get("/")
+def home():
+    return FileResponse("static/index.html")
+
+
+# ---------- health + old single review ----------
 
 @app.get("/health")
 def health():
@@ -37,14 +57,10 @@ def latest_review():
         with open("extractions.json", encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="no review yet, run the pipeline first")   # YOUR TURN
-
-JOB_COLUMNS = ["job_id", "topic", "status", "progress", "error", "created_at", "finished_at"]
+        raise HTTPException(status_code=404, detail="no review yet, run the pipeline first")
 
 
-class JobRequest(BaseModel):
-    topic: str = Field(min_length=3, max_length=200)
-
+# ---------- jobs ----------
 
 @app.post("/jobs", status_code=201)
 def create_job(req: JobRequest):
@@ -62,7 +78,7 @@ def list_jobs():
     conn = get_connection()
     try:
         rows = conn.execute(
-            f"SELECT {', '.join(JOB_COLUMNS)} FROM jobs ORDER BY job_id DESC LIMIT 20"     # YOUR TURN
+            f"SELECT {', '.join(JOB_COLUMNS)} FROM jobs ORDER BY job_id DESC LIMIT 20"
         ).fetchall()
     finally:
         conn.close()
@@ -81,7 +97,8 @@ def get_job(job_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail=f"job {job_id} not found")
     return dict(zip(JOB_COLUMNS, row))
-    
+
+
 @app.get("/jobs/{job_id}/review")
 def get_review(job_id: int):
     conn = get_connection()
@@ -95,6 +112,7 @@ def get_review(job_id: int):
         raise HTTPException(status_code=409, detail=f"job {job_id} is {row[0]}, not done yet")
     return json.loads(row[1])
 
+
 @app.get("/jobs/{job_id}/papers")
 def get_job_papers(job_id: int):
     conn = get_connection()
@@ -104,7 +122,7 @@ def get_job_papers(job_id: int):
                FROM job_papers jp
                JOIN papers p ON jp.paper_id = p.paper_id
                WHERE jp.job_id = ?
-               ORDER BY p.published DESC""",                                     # YOUR TURN
+               ORDER BY p.published DESC""",
             (job_id,),
         ).fetchall()
     finally:

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Literature-Review Assistant</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: .2rem;
+        }
+
+        form {
+            display: flex;
+            gap: .5rem;
+            margin: 1rem 0;
+        }
+
+        input {
+            flex: 1;
+            padding: .6rem;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: .6rem 1.2rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        #status {
+            padding: .6rem;
+            background: #f3f3f3;
+            border-radius: 6px;
+            min-height: 1.2rem;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 1rem;
+            font-size: .9rem;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: .5rem;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            background: #fafafa;
+        }
+
+        td.warn {
+            background: #fff4d6;
+        }
+
+        #jobs li {
+            margin: .2rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Literature-Review Assistant</h1>
+    <p>Type a research topic. The agent searches arXiv, reads the papers and builds a cited review table.</p>
+
+    <form id="form">
+        <input id="topic" placeholder="e.g. retrieval augmented generation" required>
+        <button type="submit">Start</button>
+    </form>
+
+    <div id="status">No job selected.</div>
+    <table id="review"></table>
+
+    <h3>Recent jobs</h3>
+    <ul id="jobs"></ul>
+
+    <script>
+        const FIELDS = ["problem", "method", "dataset", "result", "limitation"];
+        const statusEl = document.getElementById("status");
+        let timer = null;
+
+        function esc(text) {                                   // make outside text safe to put in HTML
+            const div = document.createElement("div");
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        document.getElementById("form").addEventListener("submit", async (event) => {
+            event.preventDefault();                              // stop the browser reloading the page
+            const topic = document.getElementById("topic").value.trim();
+            const res = await fetch("/jobs", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ topic }),
+            });
+            if (!res.ok) { statusEl.textContent = `Could not start job (HTTP ${res.status})`; return; }
+            const job = await res.json();
+            watchJob(job.job_id);
+            loadJobs();
+        });
+
+        function watchJob(jobId) {
+            clearInterval(timer);                                // stop watching any previous job
+            document.getElementById("review").innerHTML = "";
+            checkJob(jobId);
+            timer = setInterval(() => checkJob(jobId), 3000);                     // YOUR TURN 1
+        }
+
+        async function checkJob(jobId) {
+            const job = await (await fetch(`/jobs/${jobId}`)).json();
+            statusEl.textContent = `Job #${job.job_id} "${job.topic}": ${job.status}  ${job.progress || ""}`;
+            if (job.status === "done") {                                          // YOUR TURN 2
+                clearInterval(timer);
+                showReview(jobId);
+                loadJobs();
+            } else if (job.status === "failed") {
+                clearInterval(timer);
+                statusEl.textContent += `  ✘ ${job.error}`;
+                loadJobs();
+            }
+        }
+
+        async function showReview(jobId) {
+            const rows = await (await fetch(`/jobs/${jobId}/review`)).json();
+            let html = "<tr><th>Paper</th>" + FIELDS.map(f => `<th>${f}</th>`).join("") + "</tr>";
+            for (const r of rows) {
+                html += `<tr><td><a href="https://arxiv.org/abs/${esc(r.paper_id)}" target="_blank">${esc(r.title)}</a></td>`;
+                for (const f of FIELDS) {
+                    const value = String(r[f] || "");
+                    html += `<td class="${value.includes("unverified") ? "warn" : ""}">${esc(value)}</td>`;
+                }
+                html += "</tr>";
+            }
+            document.getElementById("review").innerHTML = html;
+        }
+
+        async function loadJobs() {
+            const jobs = await (await fetch("/jobs")).json();
+            document.getElementById("jobs").innerHTML = jobs.map(j =>
+                `<li><a href="#" onclick="watchJob(${j.job_id}); return false;">#${j.job_id} ${esc(j.topic)}</a> (${j.status})</li>`
+            ).join("");
+        }
+
+        loadJobs();
+    </script>
+</body>
+
+</html>
