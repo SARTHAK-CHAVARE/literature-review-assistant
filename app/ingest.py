@@ -21,6 +21,7 @@ def save_paper(conn, entry):
         row = conn.execute("INSERT OR IGNORE INTO paper_authors (paper_id,author_id,position) VALUES(?,?,?)",(paper_id,author_id,position))
         # YOUR TURN: insert paper_id, author_id, position into paper_authors.
         # Use ? placeholders and INSERT OR IGNORE, like the papers insert above.
+    return paper_id
 
 if __name__ == "__main__":
     create_tables()
