@@ -3,8 +3,22 @@ import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from app.db import get_connection
+import threading
+from contextlib import asynccontextmanager
+from app.worker import worker_loop
 
-app = FastAPI(title="Literature-Review Assistant")
+stop_event = threading.Event()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    worker = threading.Thread(target=worker_loop, args=(stop_event,), daemon=True)
+    worker.start()                     # runs once when the server starts
+    yield                              # server handles requests here
+    stop_event.set()                   # runs once when the server stops
+
+
+app = FastAPI(title="Literature-Review Assistant", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -67,3 +81,16 @@ def get_job(job_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail=f"job {job_id} not found")
     return dict(zip(JOB_COLUMNS, row))
+    
+@app.get("/jobs/{job_id}/review")
+def get_review(job_id: int):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT status, result FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"job {job_id} not found")
+    if row[0] != "done":
+        raise HTTPException(status_code=409, detail=f"job {job_id} is {row[0]}, not done yet")
+    return json.loads(row[1])

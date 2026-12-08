@@ -49,7 +49,8 @@ CREATE TABLE IF NOT EXISTS jobs (
 
 def get_connection():
     conn = sqlite3.connect(DB_PATH)
-    conn.execute("PRAGMA foreign_keys = ON")   # SQLite ignores foreign keys unless you switch them on
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode=WAL")
     return conn
 
 def create_tables():

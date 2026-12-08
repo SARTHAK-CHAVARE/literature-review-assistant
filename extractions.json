@@ -1,5 +1,32 @@
 [
   {
+    "problem": "the semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures (p. 1)",
+    "method": "R2AG, a novel enhanced RAG framework that incorporates retrieval information into LLMs' generation process (p. 1)",
+    "dataset": "five datasets, including Natural Questions (NQ), HotpotQA, MuSiQue, 2Wiki, and DuReader (p. 12)",
+    "result": "R2AG outperforms other competitors and significantly enhances the effectiveness of LLMs, even when the retrieval performance is poor (p. 8)",
+    "limitation": "R2AG depends on the semantic representations modeled by encoder-based retrievers, and may not be compatible with more powerful closed-source LLMs (p. 9)",
+    "paper_id": "2406.13249v2",
+    "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation"
+  },
+  {
+    "problem": "the critical issue of retrieving irrelevant information—which can impair a model’s ability to utilize its internal knowledge effectively—has received minimal attention (p. 1)",
+    "method": "the Context Awareness Gate (CAG) architecture, a novel mechanism that dynamically adjusts the LLM’s input prompt based on whether the user query necessitates external context retrieval (p. 1)",
+    "dataset": "the Supervision Bench (CRSB) dataset, which can be used to evaluate the performance of context-aware systems and retrieval-augmented generation (RAG) semantic routers (p. 3)",
+    "result": "CAG achieves even higher performance (context relevancy: 0.338, answer relevancy: 0.709) (p. 4)",
+    "limitation": "the necessity of generating numerous pseudo-queries for a local dataset (p. 2)",
+    "paper_id": "2411.16133v2",
+    "title": "Context Awareness Gate For Retrieval Augmented Generation"
+  },
+  {
+    "problem": "conventional RAGs struggle to capture complex relationships between pieces of knowledge, limiting their performance in intricate reasoning that requires integrating knowledge from multiple sources (p. 1)",
+    "method": "GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented generation, powered by an innovative graph neural network that reasons over graph structure to capture complex query-knowledge relationships (p. 2)",
+    "dataset": "not stated",
+    "result": "GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws (p. 7)",
+    "limitation": "The construction of KG-index can be costly and time-consuming, especially when using LLMs for OpenIE extraction (p. 27)",
+    "paper_id": "2502.01113v3",
+    "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation"
+  },
+  {
     "problem": "standard RAG systems often underperform on complex, multi-hop queries that require synthesizing information from disparate sources (p. 1)",
     "method": "FAIR-RAG, a novel agentic framework that transforms the standard RAG pipeline into a dynamic, evidence-driven reasoning process (p. 1)",
     "dataset": "HotpotQA, 2WikiMultiHopQA, MusiQue, and TriviaQA (p. 9)",
@@ -9,21 +36,12 @@
     "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation"
   },
   {
-    "problem": "Existing methods for membership inference and data extraction often rely on jailbreaking or carefully crafted unnatural queries, which can be easily detected or thwarted with query rewriting techniques common in RAG systems. (p. 1)",
-    "method": "Our approach, Interrogation Attack (IA), crafts natural-text queries that are answerable only with the target document’s presence, demonstrating successful inference with just 30 queries while remaining stealthy. (p. 5)",
-    "dataset": "NFCorpus, TREC-COVID, and SCIDOCS from the BEIR benchmark [49]: collections of scientific and medical documents, containing approximately 3.5K, 116K, and 23K samples respectively. (p. 7)",
-    "result": "Our attack (IA) consistently achieves near-perfect membership inference, with AUC values ranging from 0.965 to 0.973 across different datasets. (p. 19)",
-    "limitation": "The attack may perform poorly on highly generic documents, as they do not contain enough specific details to craft unique and distinguishable questions. (p. 12)",
+    "problem": "The absence of weight tuning in RAG systems introduces the risk of inference adversaries exploiting retrieved documents in the model’s context (p. 1)",
+    "method": "Our approach, Interrogation Attack (IA), crafts natural-text queries that are answerable only with the target document’s presence, demonstrating successful inference with just 30 queries while remaining stealthy (p. 5)",
+    "dataset": "NFCorpus, TREC-COVID, and SCIDOCS from the BEIR benchmark (p. 7)",
+    "result": "Our attack achieves a higher AUC in all settings compared to the baselines, with superior inference performance and minimal cost (p. 13)",
+    "limitation": "The attack may perform poorly on highly generic documents, as they do not contain enough specific details to craft unique and distinguishable questions (p. 12)",
     "paper_id": "2502.00306v2",
     "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation"
-  },
-  {
-    "problem": "model-based speculative decoding frequently becomes less effective in out-of-domain scenarios and has a low upper limit on acceptance length during the verification step (p. 1)",
-    "method": "RASD (Retrieval-Augmented Speculative Decoding) employs retrieval methods to enhance model-based speculative decoding, using tree pruning and tree fusion (p. 3)",
-    "dataset": "HumanEval, CNN/Daily Mail, MultiFieldQA, Qasper, DPR, DocQA, Summary, Code, In-Domain QA (p. 6)",
-    "result": "RASD achieves state-of-the-art inference acceleration across tasks and exhibits strong scalability (p. 1)",
-    "limitation": "In our experiments, we only performed the draft model generation and retrieval process serially, parallelism of the two processes is not considered, which will result in the acceleration ratio not reaching the theoretical maximum value (p. 8)",
-    "paper_id": "2503.03434v1",
-    "title": "RASD: Retrieval-Augmented Speculative Decoding"
   }
 ]
