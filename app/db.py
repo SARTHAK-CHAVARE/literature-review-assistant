@@ -33,6 +33,18 @@ CREATE TABLE IF NOT EXISTS chunks (
     text         TEXT NOT NULL,
     FOREIGN KEY (paper_id) REFERENCES papers (paper_id)
 );
+
+CREATE TABLE IF NOT EXISTS jobs (
+    job_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic       TEXT NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'queued'
+                CHECK (status IN ('queued', 'running', 'done', 'failed')),
+    progress    TEXT,
+    error       TEXT,
+    result      TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    finished_at TEXT
+);
 """
 
 def get_connection():
