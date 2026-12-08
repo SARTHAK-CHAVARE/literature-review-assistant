@@ -231,3 +231,52 @@
 
 ### Interview line
 "I evaluated my extractor for faithfulness with a rules-plus-LLM-judge pipeline. The judge started at 72% agreement with manual checks; fixing JSON key order, moving labels into code and adding deterministic checks got it to 92%. The extractor scored 88% faithfulness, and the eval showed that the limitation field was the weak spot."
+
+
+## Milestone 5.5 — Limitation fix + re-wired checker (done Dec 2026)
+
+### What I changed
+- `limitation_chunks()` in agent.py: SQL `LIKE` finds chunks with "limitation", "future work", "we leave",
+  ranks them by keyword count, and always adds the top 2 to each paper's context
+- Prompt rule: "limitation" = a weakness of THIS paper, never of other papers
+- `eval_metric.py`: new "supported" column + optional file argument (compare before/after runs)
+- Re-wired the LangGraph edges: extract → check → (fix → check) → write
+
+### Key concepts
+- **Keyword search vs embeddings:** exact words authors really use ("limitation", "future work") beat semantic search,
+  which matched intro sentences about *other* papers' limitations
+- **Rank, don't take the first match:** the first hit is often in the intro; a real Limitations section scores highest
+- **Measure before fixing:** I guessed context truncation; the prompt-token counts (3.6k–4.6k ≪ 8192) disproved it
+- **Silent regressions:** a broken graph edge raised no error; only the eval metrics revealed it
+- **Self-correction loop:** check → feedback → re-extract fixed 17/17 flagged citation problems in one retry
+
+### Results (before → after)
+| Metric | Before | After |
+| --- | --- | --- |
+| Limitation supported | 1/7 (really 0) | 4/7 |
+| Limitation "not stated" though present | 3 | 0 |
+| Supported cells (all fields) | 22/35 | 24/35 |
+| Coverage | 83% | 94% |
+| Uncited cells before the fix loop / after | — | 17 → 0 |
+| Faithfulness (judge) | 88% | 83% (judge-noisy on "method") |
+| Faithfulness (after human check) | 22/25 supported | 26/33 filled cells verified, 0 confirmed wrong, 7 unverifiable |
+
+### Problems faced and how I solved them
+| # | Problem | Cause | Fix |
+| 12 | Judge marked correct "method" claims as N (rows 6, 23) | 8B judge is noisy on long paraphrases; once quoted the bibliography | Human audit of every N; report verified/unverifiable separately |
+| 1 | `reverse=` unsure | `sort()` is ascending by default | `reverse=True` so the highest score comes first |
+| 2 | `SyntaxError: f-string unmatched '['` | Python 3.11 can't nest the same quote type inside an f-string | Build the string in a variable first, outer `"` / inner `'` |
+| 3 | `UnboundLocalError: chunks` | Added a line before the list existed | Put it after the list is created |
+| 4 | `TypeError: dict += list` | `fc` is one chunk (dict), not a list | Collect `candidates` (list) first, then dedupe once |
+| 5 | 3 whole papers lost their citations | Graph skipped check/fix (extract → write) | Re-wired edges: extract → check → fix → check → write |
+| 6 | Would have crashed with `KeyError: 'retries'` | `invoke` didn't set the starting state | `workflow.invoke({..., "retries": 0})` |
+| 7 | Wrong guess: "context truncation" | Didn't measure first | Read the prompt-token counts: well below 8192, so I reverted `num_ctx` |
+| 8 | `ConnectionRefusedError` (WinError 10061) | Ollama had stopped | Start Ollama, check with `ollama list` |
+| 9 | `KeyboardInterrupt` during the import | Interrupted the slow first LangGraph import | Wait 10–30 s |
+| 10 | Chained commands ran the judge on stale data | PowerShell runs the next line even after a crash | Run one command at a time |
+| 11 | Judge quoted a bibliography line | Late-page limitation chunks run into the references | Known limitation, covered by the human check |
+
+### Interview line
+"My eval showed the limitation field was the weak spot, so I added keyword-ranked retrieval of each paper's Limitations
+section: supported limitations went from 0 to 4 of 7. The same eval caught a silent regression where a graph edge skipped
+my citation checker; re-wiring it let the self-correction loop fix 17 of 17 uncited cells in one retry."
