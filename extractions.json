@@ -1,65 +1,74 @@
 [
   {
-    "problem": "not stated",
-    "method": "Transformers can be viewed as message passing GNNs operating on fully connected graphs of tokens, where the self-attention mechanism captures the relative importance of all tokens w.r.t. each-other, and positional encodings provide hints about sequential ordering or structure (p. 1)",
+    "problem": "The ever-increasing number of research articles provides a huge challenge for manual literature review (p. 1)",
+    "method": "The third procedure utilizes the RAG-based approach by using the Large Language Model: GPT-3.5-TURBO-0125 (p. 4)",
+    "dataset": "The SciTLDR dataset from the Hugging Face is selected for this research work [13] (p. 2)",
+    "result": "The LLM-based model outperformed both T5 and spaCy, with a ROUGE-1 score of 0.364 (p. 5)",
+    "limitation": "not stated",
+    "paper_id": "2411.18583v1",
+    "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation"
+  },
+  {
+    "problem": "The absence of weight tuning in RAG systems introduces the risk of inference adversaries exploiting retrieved documents in the model’s context (p. 1)",
+    "method": "Our approach, Interrogation Attack (IA), crafts natural-text queries that are answerable only with the target document’s presence, demonstrating successful inference with just 30 queries while remaining stealthy (p. 5)",
+    "dataset": "NFCorpus, TREC-COVID, and SCIDOCS from the BEIR benchmark (p. 7)",
+    "result": "Our attack achieves a higher AUC in all settings compared to the baselines, with superior inference performance and minimal cost (p. 13)",
+    "limitation": "The attack may perform poorly on highly generic documents, as they do not contain enough specific details to craft unique and distinguishable questions (p. 12)",
+    "paper_id": "2502.00306v2",
+    "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation"
+  },
+  {
+    "problem": "standard RAG systems often underperform on complex, multi-hop queries that require synthesizing information from disparate sources (p. 1)",
+    "method": "FAIR-RAG, a novel agentic framework that transforms the standard RAG pipeline into a dynamic, evidence-driven reasoning process (p. 1)",
+    "dataset": "HotpotQA, 2WikiMultiHopQA, MusiQue, and TriviaQA (p. 9)",
+    "result": "FAIR-RAG significantly outperforms strong representative baselines on challenging multi-hop QA benchmarks, achieving an F1 score of 0.453 on HotpotQA (p. 1)",
+    "limitation": "dependency on LLM reasoning fidelity and prompt engineering, comprehensiveness vs. efficiency tradeoff, potential for error propagation, and fixed iteration policy (p. 20)",
+    "paper_id": "2510.22344v1",
+    "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation"
+  },
+  {
+    "problem": "General-purpose LLMs often struggle with hallucinations, where generated responses deviate from authoritative sources, raising concerns about their reliability in religious contexts (p. 1)",
+    "method": "This study utilizes a Retrieval-Augmented Generation (RAG) framework, which integrates domain-specific knowledge with large language models (LLMs) to improve response quality and reduce hallucinations (p. 10)",
+    "dataset": "A descriptive dataset of Quranic surahs, including the meanings, historical context, and qualities of the 114 surahs (p. 1)",
+    "result": "Large models consistently outperform smaller models in capturing query semantics and producing accurate responses, but their computational demands pose challenges for practical deployment (p. 9)",
+    "limitation": "Small models, while computationally efficient, face significant challenges in delivering high-quality responses due to their smaller parameter size (p. 9)",
+    "paper_id": "2503.16581v1",
+    "title": "Investigating Retrieval-Augmented Generation in Quranic Studies: A Study of 13 Open-Source Large Language Models"
+  },
+  {
+    "problem": "conventional RAGs struggle to capture complex relationships between pieces of knowledge, limiting their performance in intricate reasoning that requires integrating knowledge from multiple sources (p. 1)",
+    "method": "GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented generation, powered by an innovative graph neural network that reasons over graph structure to capture complex query-knowledge relationships (p. 2)",
     "dataset": "not stated",
-    "result": "Transformers are highly expressive set processing networks that can learn to capture both local and global context in the data via multi-head attention, without being constrained by the pathologies of pre-defined sparse graph structure as in GNNs (p. 7)",
-    "limitation": "not stated",
-    "paper_id": "2506.22084v1",
-    "title": "Transformers are Graph Neural Networks"
+    "result": "GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws (p. 7)",
+    "limitation": "The construction of KG-index can be costly and time-consuming, especially when using LLMs for OpenIE extraction (p. 27)",
+    "paper_id": "2502.01113v3",
+    "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation"
   },
   {
-    "problem": "the need to move toward deep and efficient approaches for graphs, as both aspects of structured data and deep architectures imply a high computational cost (p. 2)",
-    "method": "the proposed approach, called Fast and Deep Graph Neural Network (FDGNN), combines the capability of stable dynamic systems for graphs embedding, the potentiality of a deep organization of the GNN architecture, and the extreme efficiency of untrained recurrent connections (p. 3)",
-    "dataset": "MUTAG, PTC, COX2, PROTEINS, NCI1, IMDB-b, IMDB-m, REDDIT, COLLAB (p. 7)",
-    "result": "FDGNN achieves a test accuracy of 0.948, and is more than 300 times faster than GNN, almost 900 times faster than GIN, and comparable to WL (p. 7)",
-    "limitation": "not stated",
-    "paper_id": "1911.08941v1",
-    "title": "Fast and Deep Graph Neural Networks"
+    "problem": "the critical issue of retrieving irrelevant information—which can impair a model’s ability to utilize its internal knowledge effectively—has received minimal attention (p. 1)",
+    "method": "the Context Awareness Gate (CAG) architecture, a novel mechanism that dynamically adjusts the LLM’s input prompt based on whether the user query necessitates external context retrieval (p. 1)",
+    "dataset": "the Supervision Bench (CRSB) dataset, which can be used to evaluate the performance of context-aware systems and retrieval-augmented generation (RAG) semantic routers (p. 3)",
+    "result": "CAG achieves even higher performance (context relevancy: 0.338, answer relevancy: 0.709) (p. 4)",
+    "limitation": "the necessity of generating numerous pseudo-queries for a local dataset (p. 2)",
+    "paper_id": "2411.16133v2",
+    "title": "Context Awareness Gate For Retrieval Augmented Generation"
   },
   {
-    "problem": "combinatorial optimization problems like Maximum Independent Set (p. 1)",
-    "method": "a simple greedy algorithm, the Greedy Algorithm (GA) (p. 2)",
-    "dataset": "d-RRG with d = 3, 5 (p. 2)",
-    "result": "DGA outperforms the GNN of ref. [4] in finding MIS, especially in the case d = 5, where the IS found by DGA are 6% larger than those found by that GNN (p. 2)",
-    "limitation": "the GNN of ref. [4] does not satisfy the requirements of a good optimization algorithm, running in a time polynomial (better if linear) in n, and the quality of solutions found should be better than simple existing algorithms and should not degrade increasing n (p. 3)",
-    "paper_id": "2206.13211v2",
-    "title": "Modern graph neural networks do worse than classical greedy algorithms in solving combinatorial optimization problems like maximum independent set"
+    "problem": "Evaluating the performance of different chunking strategies for Retrieval-Augmented Generation on academic texts (p. 1)",
+    "method": "Proposes a measure combining faithfulness and answer relevancy called Answer Quality Score (AQS), and evaluates the performance of three chunking strategies (fixed-sized, recursive, and cluster-based) using the RAGAs evaluation framework (p. 3)",
+    "dataset": "Thirteen academic theses with a total of ten associated queries, with a word-count ranging from 10, 232 to 26, 960 (p. 2)",
+    "result": "Cluster-based semantic chunking did not yield any consistent improvement with the implemented configuration, and simpler chunking strategies were overall more reliable (p. 4)",
+    "limitation": "The loss of faithfulness in the results might be due to model capacity, the highly specialized nature of the benchmark documents, and the use of smaller embedding, generation, and evaluation models (p. 4)",
+    "paper_id": "2607.01852v1",
+    "title": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts"
   },
   {
-    "problem": "standard GNN models have scaling limits due to necessary recursive calculations performed through dense graph relationships that lead to memory and runtime bottlenecks (p. 1)",
-    "method": "applying pipeline parallelism to GNN models with GPipe, introduced by Google in 2018 (p. 1)",
-    "dataset": "Cora, CiteSeer, PubMed, and DGX system comprised of four GPUs (p. 4)",
-    "result": "no signiﬁcant performance improvement in training time is observed in the four GPU system using GPipe with a “chunk size” = 1 (i.e., no micro-batching) compared to a single GPU (p. 5)",
-    "limitation": "the added cost of shifting data across the four GPUs may overtake the minimal speedup provided by GPipe, and the original graph structure is not expected to store its edges sequentially (p. 6)",
-    "paper_id": "2012.10840v2",
-    "title": "Analyzing the Performance of Graph Neural Networks with Pipe Parallelism"
-  },
-  {
-    "problem": "The discrete, nonlinear nature of topological actions limits the applicability of direct optimization methods (p. 5)",
-    "method": "The authors propose the use of Graph Neural Networks (GNNs) to address the limitations of existing methods (p. 5)",
-    "dataset": "The authors constructed two datasets: an in-distribution (ID) dataset and an out-of-distribution (OOD) dataset (p. 11)",
-    "result": "The heterogeneous GNN consistently achieves the highest performance, in regards to both classification accuracy and grid operation ability (p. 24)",
-    "limitation": "The GNN OOD performance remains substantially below that of models directly trained on OOD network configurations (p. 24)",
-    "paper_id": "2501.07186v3",
-    "title": "Graph Neural Networks for Transmission Grid Topology Control: Busbar Information Asymmetry and Heterogeneous Representations"
-  },
-  {
-    "problem": "⚠ unverified: The problem of program equivalence, i.e., deciding if two programs are equivalent, is undecidable [33, 6].",
-    "method": "We propose using graph neural networks (GNNS) to map the set of variables between two programs based on both programs’ abstract syntax trees (ASTS) (p. 1).",
-    "dataset": "A dataset of 4166 pairs of incorrect/correct programs . (p. 5)",
-    "result": "Our approach correctly maps 83% of the evaluation dataset and can repair around 88.5% of the incorrect programs (p. 6).",
-    "limitation": "The repair procedure iterates over all the variable mappings until the program is fixed or the time runs out (p. 6).",
-    "paper_id": "2307.13014v2",
-    "title": "Graph Neural Networks For Mapping Variables Between Programs -- Extended Version"
-  },
-  {
-    "problem": "To mitigate the challenges of distributed link scheduling algorithms in wireless networks, we propose a distributed link sparsification scheme employing graph neural networks (GNNs) to reduce scheduling overhead for delay-tolerant traffic while maintaining network capacity. (p. 1)",
-    "method": "We consider a parametric family of thresholding functions {hv} given by (2), in which z(v) = zv is the link parameter employed by link v ∈V to scale the link utility u(v). (p. 4)",
-    "dataset": "We evaluate the GCN-based threshold policy, hv(u(v); z), as a component of sparse schedulers in simulated time-slotted networks with synthetic random conflict graphs, which seek to represent wireless networks with uniformly distributed users of identical omnidirectional transmit power. (p. 16)",
-    "result": "The approximated forms of fs(x) enable quick evaluation of the objective function in (6) for a given η by sampling the graph G ∈Ω, the link utility u(i), and the maximal independent set ¯v(Gs), which empirically exhibits quasi-concavity as shown in Fig. 4(c). (p. 16)",
-    "limitation": "Although the convergence of Algorithm 2 is not theoretically guaranteed, its intuition is as follows. The gradient in line 7 pushes the policy back into the constrained region of utility whenever it falls outside of it, whereas the gradient in line 9 moves the policy towards lower cost. (p. 50)",
-    "paper_id": "2509.05447v1",
-    "title": "Distributed Link Sparsification for Scalable Scheduling Using Graph Neural Networks (Journal Version)"
+    "problem": "the semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures (p. 1)",
+    "method": "R2AG, a novel enhanced RAG framework that incorporates retrieval information into LLMs' generation process (p. 1)",
+    "dataset": "five datasets, including Natural Questions (NQ), HotpotQA, MuSiQue, 2Wiki, and DuReader (p. 12)",
+    "result": "R2AG outperforms other competitors and significantly enhances the effectiveness of LLMs, even when the retrieval performance is poor (p. 8)",
+    "limitation": "R2AG depends on the semantic representations modeled by encoder-based retrievers, and may not be compatible with more powerful closed-source LLMs (p. 9)",
+    "paper_id": "2406.13249v2",
+    "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation"
   }
 ]
