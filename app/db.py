@@ -53,6 +53,15 @@ CREATE TABLE IF NOT EXISTS job_papers (
     FOREIGN KEY (paper_id) REFERENCES papers (paper_id),
     PRIMARY KEY (job_id, paper_id)
 );
+
+CREATE TABLE IF NOT EXISTS feedback (
+    feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id      INTEGER NOT NULL,
+    rating      INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment     TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (job_id) REFERENCES jobs (job_id)
+);
 """
 
 def get_connection():

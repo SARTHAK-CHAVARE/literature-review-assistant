@@ -62,11 +62,26 @@ def latest_review():
 
 # ---------- jobs ----------
 
+MAX_ACTIVE_JOBS = 5
+
+
 @app.post("/jobs", status_code=201)
 def create_job(req: JobRequest):
+    topic = req.topic.strip()
     conn = get_connection()
     try:
-        cur = conn.execute("INSERT INTO jobs (topic) VALUES (?)", (req.topic.strip(),))
+        same = conn.execute(
+            "SELECT job_id, status FROM jobs WHERE lower(topic) = lower(?) AND status IN ('queued', 'running')",
+            (topic,),
+        ).fetchone()
+        if same:
+            return {"job_id": same[0], "status": same[1]}          # already in progress: reuse it
+        active = conn.execute(
+            "SELECT COUNT(*) FROM jobs WHERE status IN ('queued', 'running')"
+        ).fetchone()[0]
+        if active >= MAX_ACTIVE_JOBS:
+            raise HTTPException(status_code=429, detail="The queue is full. Please try again in a few minutes.")
+        cur = conn.execute("INSERT INTO jobs (topic) VALUES (?)", (topic,))
         conn.commit()
         return {"job_id": cur.lastrowid, "status": "queued"}
     finally:
@@ -129,3 +144,26 @@ def get_job_papers(job_id: int):
         conn.close()
     return [{"paper_id": r[0], "title": r[1], "published": r[2],
              "url": f"https://arxiv.org/abs/{r[0]}"} for r in rows]
+
+class FeedbackRequest(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=500)
+
+
+@app.post("/jobs/{job_id}/feedback", status_code=201)
+def add_feedback(job_id: int, req: FeedbackRequest):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT status FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"job {job_id} not found")
+        if row[0] != "done":
+            raise HTTPException(status_code=409, detail="you can only rate a finished table")
+        conn.execute(
+            "INSERT INTO feedback (job_id, rating, comment) VALUES (?, ?, ?)",
+            (job_id, req.rating, req.comment.strip()),
+        )
+        conn.commit()
+        return {"saved": True}
+    finally:
+        conn.close()
