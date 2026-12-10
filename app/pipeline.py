@@ -19,25 +19,40 @@ def step_ingest(conn, topic, max_papers):
     return ids
 
 
+def fetch_pdf_text(url):
+    try:
+        return extract_text(download_pdf(url))
+    except Exception:
+        base = url.rsplit("v", 1)[0]                    # .../pdf/2012.01380v3 -> .../pdf/2012.01380 (latest version)
+        return extract_text(download_pdf(base))         # if this fails too, the error goes to the caller
+
+
 def step_pdf(conn, ids, progress):
     rows = conn.execute(
         f"SELECT paper_id, pdf_url FROM papers WHERE paper_id IN ({placeholders(ids)}) "
         f"AND full_text IS NULL AND pdf_url IS NOT NULL",
         ids,
     ).fetchall()
+    skipped = []
     for n, (paper_id, url) in enumerate(rows, start=1):
         progress(f"downloading PDFs {n}/{len(rows)}")
-        text = extract_text(download_pdf(url))
+        try:
+            text = fetch_pdf_text(url)
+        except Exception as e:
+            print(f"  skipped {paper_id}: {type(e).__name__}: {e}")
+            skipped.append(paper_id)
+            continue                                    # one bad PDF must not kill the job
         conn.execute("UPDATE papers SET full_text = ? WHERE paper_id = ?", (text, paper_id))
         conn.commit()
-        time.sleep(3)                                  # arXiv rate limit
+        time.sleep(3)                                   # arXiv rate limit
+    return skipped
 
 
 def step_chunk(conn, ids):
     for paper_id in ids:
         already = conn.execute("SELECT COUNT(*) FROM chunks WHERE paper_id = ?", (paper_id,)).fetchone()[0]
-        if already>0:                                                              
-            continue                                   # chunked before, skip
+        if already > 0:
+            continue
         row = conn.execute("SELECT full_text FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
         if row and row[0]:
             chunk_paper(conn, paper_id, row[0])
@@ -51,7 +66,7 @@ def step_index(conn, ids):
     ).fetchall()
     collection = get_collection()
     existing = set(collection.get(ids=[str(r[0]) for r in rows])["ids"]) if rows else set()
-    new = [r for r in rows if str(r[0]) not in existing]   # embed only what Chroma doesn't have
+    new = [r for r in rows if str(r[0]) not in existing]
     for i in range(0, len(new), 32):
         batch = new[i:i + 32]
         vectors = embed(["search_document: " + r[3] for r in batch])
@@ -64,8 +79,13 @@ def step_index(conn, ids):
     return len(new)
 
 
+def papers_with_chunks(conn, ids):
+    return [pid for pid in ids
+            if conn.execute("SELECT 1 FROM chunks WHERE paper_id = ? LIMIT 1", (pid,)).fetchone()]
+
+
 def run_pipeline(topic, max_papers=8, progress=print, job_id=None):
-    from app.agent import workflow                     # imported here: LangGraph is slow to load
+    from app.agent import workflow
     conn = get_connection()
     try:
         progress("searching arXiv")
@@ -78,19 +98,17 @@ def run_pipeline(topic, max_papers=8, progress=print, job_id=None):
                 [(job_id, pid) for pid in ids],
             )
             conn.commit()
-        step_pdf(conn, ids, progress)
+        skipped = step_pdf(conn, ids, progress)
         progress("chunking")
         step_chunk(conn, ids)
         progress("indexing")
         added = step_index(conn, ids)
-        progress(f"indexed {added} new chunks; extracting with the agent")
-        result = workflow.invoke({"question": topic, "retries": 0, "paper_ids": ids})
+        usable = papers_with_chunks(conn, ids)          # only papers we could actually read
+        if not usable:
+            raise ValueError("none of the papers' PDFs could be downloaded")
+        progress(f"indexed {added} new chunks, {len(skipped)} PDF(s) skipped; extracting {len(usable)} papers")
+        result = workflow.invoke({"question": topic, "retries": 0, "paper_ids": usable})
         progress("done")
-        return ids, result["extractions"]
+        return usable, result["extractions"]
     finally:
-        conn.close()                                   # runs even if a step crashes
-
-
-if __name__ == "__main__":
-    ids, extractions = run_pipeline("retrieval augmented generation", max_papers=3)
-    print(len(ids), "papers,", len(extractions), "extractions")
+        conn.close()

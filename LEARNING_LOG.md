@@ -280,3 +280,55 @@
 "My eval showed the limitation field was the weak spot, so I added keyword-ranked retrieval of each paper's Limitations
 section: supported limitations went from 0 to 4 of 7. The same eval caught a silent regression where a graph edge skipped
 my citation checker; re-wiring it let the self-correction loop fix 17 of 17 uncited cells in one retry."
+
+## Milestone 6 — Web app with background jobs (done 10 Dec 2026)
+
+### What I built
+- `pipeline.py`: `run_pipeline(topic)`, the whole flow as one function; every step is incremental (skips work already done)
+- `server.py`: FastAPI, with `/health`, `POST /jobs`, `GET /jobs`, `/jobs/{id}`, `/jobs/{id}/review`, `/jobs/{id}/papers`, and `/` (the page)
+- `worker.py`: background thread, FIFO job queue in SQLite, progress updates, crash recovery, friendly errors
+- `static/index.html`: topic box, live progress (polling every 3 s), cited table, recent jobs
+- New tables: `jobs` (lifecycle + CHECK constraint), `job_papers` (N:M junction)
+
+### Key concepts
+- **Function vs script:** a server needs callable functions, not `__main__` blocks
+- **Idempotent pipeline:** running a topic twice re-downloads nothing → makes crash recovery safe
+- **HTTP:** routes, GET vs POST, status codes 200/201/404/409/422, Pydantic validation, path parameters
+- **Producer–consumer (OS):** API produces jobs, one worker consumes them; atomic claim (`UPDATE ... WHERE status='queued'` + `rowcount`)
+- **One worker on purpose:** one local GPU; parallel workers would fight over Ollama
+- **FIFO vs starvation:** worker takes `ORDER BY job_id ASC`; the UI list shows `DESC`
+- **WAL mode:** the page can read job status while the worker writes
+- **Contracts:** the DB, API and page must use the same exact words (`done`, not `success`)
+- **XSS:** escape outside text before inserting it into HTML (same idea as `?` placeholders for SQL)
+- **Robustness:** crash recovery, fail fast, skip bad items, retry transient errors with backoff, friendly messages
+
+### Results
+- New topics end-to-end from the browser: RAG (8/8 papers reviewed), knowledge distillation (7), GNN (7)
+- API stays responsive during jobs (status polled every 3 s while the agent runs)
+- All robustness tests passed: crash recovery, Ollama down, no results, 404 PDF, arXiv connection drop
+
+### Problems faced and how I solved them
+| # | Problem | Cause | Fix |
+| --- | --- | --- | --- |
+| 1 | Re-chunking would leave stale vectors in Chroma | `DELETE FROM chunks` + AUTOINCREMENT gives new ids | Incremental steps: only chunk/index what's new |
+| 2 | Replaced the whole query for a 2-word blank | Dropped `IN (...)` → wrong papers + binding-count error | Edit only the blank (`IS NULL`) |
+| 3 | `IndentationError` in `run_pipeline` | `if job_id` block indented too far | Align with surrounding code (8 spaces) |
+| 4 | Agent still searched all papers | `invoke` didn't pass `paper_ids` | `invoke({..., "paper_ids": ids})` |
+| 5 | `GET / 404` | No page route yet | Added `/` serving `static/index.html` |
+| 6 | `422 int_parsing` on `/jobs/N/review` | Typed the placeholder `N` | Use the real id; type hints validate input |
+| 7 | "ascending" for newest-first; DESC for the worker | Mixed up display order and queue order | Display `DESC`, worker `ASC` (FIFO, no starvation) |
+| 8 | Wanted "5xx" / "success" / "retrying" as job status | Confused HTTP codes with DB values | Only the 4 CHECK values: queued/running/done/failed |
+| 9 | Couldn't find the server terminal | Several terminals open | The terminal running uvicorn = the server; use a 2nd one for commands |
+| 10 | `⚠ unverified: ⚠ unverified:` | `repair()` mutated in place and ran twice | Made `repair()` idempotent; tested by calling it twice |
+| 11 | Status line showed old text | Browser cached the old page | `Ctrl+F5` hard refresh |
+| 12 | Quantum topic found nothing | Search limited to cs.CL / cs.LG | Friendly "try a broader topic"; app scoped to ML/NLP |
+| 13 | One 404 PDF failed the whole job | No per-paper error handling | Fallback to unversioned URL, else skip the paper |
+| 14 | "Could not reach arXiv" | arXiv API drops connections | Retry with backoff (5 s, 10 s); don't retry permanent errors |
+| 15 | Only 5 of 8 papers reviewed | Papers chosen from top-12 chunks; my edit wasn't applied | `extract_node` uses all job `paper_ids` |
+| 16 | Jobs stuck `running` after Ctrl+C | Nobody resets them | Re-queue `running` jobs at startup |
+| 17 | Ollama-down error only after downloads | Ollama was first used late in the pipeline | Fail fast: check Ollama before starting |
+
+### Interview lines
+- "Long LLM jobs run in a background worker with job state in SQLite, so the API answers instantly and the page polls progress."
+- "Because every pipeline step is idempotent, crash recovery is just re-queuing — finished work is skipped."
+- "Real arXiv data broke my pipeline twice — a withdrawn PDF and API connection drops — so I added per-paper skipping and retry with backoff."

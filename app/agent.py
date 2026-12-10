@@ -109,7 +109,7 @@ def extract_one(paper_id, feedback=""):
     return fields
 
 def extract_node(state):
-    paper_ids = list(dict.fromkeys(c["paper_id"] for c in state["chunks"]))
+    paper_ids = state.get("paper_ids") or list(dict.fromkeys(c["paper_id"] for c in state["chunks"]))
     return {"extractions": [extract_one(pid) for pid in paper_ids]}
 
 MODEL_PATTERN = re.compile(r"(llama|qwen|gpt|vicuna|mistral|opt-\d)|\b\d+(\.\d+)?[bm]\b", re.IGNORECASE)

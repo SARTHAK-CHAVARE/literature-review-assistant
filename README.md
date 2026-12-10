@@ -9,6 +9,19 @@ arXiv API → SQLite (papers, authors, chunks) → PyMuPDF text extraction → c
 
 Agent graph: `retrieve → extract → check → (fix → check, max 1 retry) → write`
 
+## Web app
+![Literature-Review Assistant](docs/screenshot.png)
+
+```bash
+uvicorn app.server:app --reload      # then open http://127.0.0.1:8000
+```
+- Type a topic → a background worker searches arXiv, reads up to 8 papers and builds a cited table
+- Jobs are stored in SQLite (`queued → running → done/failed`), run one at a time (one local GPU),
+  and survive server restarts
+- API docs at `/docs`: `POST /jobs`, `GET /jobs/{id}`, `/jobs/{id}/review`, `/jobs/{id}/papers`
+
+
+
 ## Evaluation (7 papers, 35 cells)
 | Metric | Value |
 | --- | --- |
